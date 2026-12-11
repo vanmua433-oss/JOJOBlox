@@ -1,0 +1,16 @@
+{
+  "name": "dao-stand-online",
+  "version": "1.0.0",
+  "description": "Đảo Stand: game hành động 2D chủ đề Stand, chơi online với bạn bè",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node tools/build.js",
+    "build:check": "node tools/build.js --check",
+    "test": "node --test tests/server.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}
