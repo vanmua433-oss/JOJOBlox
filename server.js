@@ -11,7 +11,7 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
-if (!fs.existsSync(path.join(PUB, 'index.html'))) console.error('CẢNH BÁO: thiếu public/index.html. Hãy chắc chắn thư mục public đã được đẩy lên GitHub cùng server.js.');
+if (!fs.existsSync(path.join(PUB, 'index.html')) && !fs.existsSync(path.join(__dirname, 'index.html'))) console.error('CẢNH BÁO: thiếu public/index.html. Hãy chắc chắn thư mục public đã được đẩy lên GitHub cùng server.js.');
 const MAX_PLAYERS = 20;
 const MAX_CUSTOM_ROOMS = 20;
 const TICK = 0.05;
@@ -393,8 +393,10 @@ const server = http.createServer((req, res) => {
   let rel;
   try { rel = decodeURIComponent(url); } catch (e) { res.writeHead(400); return res.end(); }
   if (rel === '/') rel = '/index.html';
-  const file = path.normalize(path.join(PUB, rel));
+  let file = path.normalize(path.join(PUB, rel));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
+  /* Dự phòng: nếu thiếu public/index.html thì dùng index.html đặt ngay cạnh server.js */
+  if (rel === '/index.html' && !fs.existsSync(file)) file = path.join(__dirname, 'index.html');
   fs.readFile(file, (err, data) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
