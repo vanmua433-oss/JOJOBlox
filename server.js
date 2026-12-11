@@ -11,6 +11,7 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
+if (!fs.existsSync(path.join(PUB, 'index.html'))) console.error('CẢNH BÁO: thiếu public/index.html. Hãy chắc chắn thư mục public đã được đẩy lên GitHub cùng server.js.');
 const MAX_PLAYERS = 20;
 const MAX_CUSTOM_ROOMS = 20;
 const TICK = 0.05;
@@ -395,7 +396,10 @@ const server = http.createServer((req, res) => {
   const file = path.normalize(path.join(PUB, rel));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end(rel === '/index.html' ? 'Máy chủ đang chạy nhưng thiếu public/index.html. Hãy đẩy thư mục public lên GitHub rồi triển khai lại.' : 'Không tìm thấy trang.');
+    }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(data);
   });
